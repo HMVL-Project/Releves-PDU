@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Relevés PDU</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add {
+    background: #22c55e;
+    color: black;
+}
+
+.export {
+    background: #3b82f6;
+    color: white;
+}
+
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #334155;
+    padding: 8px;
+    text-align: center;
+}
+
+th {
+    background: #334155;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚡ Relevés Électriques PDU</h1>
+
+<div class="card">
+
+<label>Salle</label>
+<input type="text" id="salle">
+
+<label>PDU</label>
+<input type="text" id="pdu">
+
+<label>Neutre (A)</label>
+<input type="number" id="neutre">
+
+<label>Phase 1 (A)</label>
+<input type="number" id="p1">
+
+<label>Phase 2 (A)</label>
+<input type="number" id="p2">
+
+<label>Phase 3 (A)</label>
+<input type="number" id="p3">
+
+<label>Consommation (kWh)</label>
+<input type="number" id="conso">
+
+<button class="add" onclick="addData()">Ajouter</button>
+<button class="export" onclick="exportExcel()">Exporter Excel</button>
+
+</div>
+
+<div class="card">
+<table id="table">
+<thead>
+<tr>
+<th>Date</th>
+<th>Salle</th>
+<th>PDU</th>
+<th>Neutre</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>kWh</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+let data = [];
+
+function addData() {
+
+    let entry = {
+        Date: new Date().toLocaleString(),
+        Salle: document.getElementById("salle").value,
+        PDU: document.getElementById("pdu").value,
+        Neutre: document.getElementById("neutre").value,
+        P1: document.getElementById("p1").value,
+        P2: document.getElementById("p2").value,
+        P3: document.getElementById("p3").value,
+        kWh: document.getElementById("conso").value
+    };
+
+    data.push(entry);
+
+    displayData();
+}
+
+function displayData() {
+    let tbody = document.querySelector("#table tbody");
+    tbody.innerHTML = "";
+
+    data.forEach(d => {
+        let row = `<tr>
+        <td>${d.Date}</td>
+        <td>${d.Salle}</td>
+        <td>${d.PDU}</td>
+        <td>${d.Neutre}</td>
+        <td>${d.P1}</td>
+        <td>${d.P2}</td>
+        <td>${d.P3}</td>
+        <td>${d.kWh}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+function exportExcel() {
+
+    if (data.length === 0) {
+        alert("Ajoute des données avant d’exporter");
+        return;
+    }
+
+    let ws = XLSX.utils.json_to_sheet(data);
+    let wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(wb, ws, "Releves");
+
+    XLSX.writeFile(wb, "Releves_PDU.xlsx");
+}
+
+</script>
+
+</body>
+</html>
